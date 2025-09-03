@@ -3,10 +3,13 @@ import dotenv, { parse } from "dotenv";
 import rateLimiter from "./middleware/rateLimiter.js";
 import transactionsRoute from "./routes/transactionsRoute.js";
 import { initDB } from "./config/db.js";
-
+import job from "./config/cron.js";
 dotenv.config();
 
 const app = express();
+if (process.env.NODE_ENV === "production") {
+  job.start();
+}
 
 //middleware
 app.use(rateLimiter);
@@ -22,8 +25,8 @@ app.use("/api/transactions", transactionsRoute);
 
 const port = process.env.PORT || 5001;
 
-app.get("/health", (req, res) => {
-  res.send("its working!");
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "OK" });
 });
 
 initDB().then(() => {
